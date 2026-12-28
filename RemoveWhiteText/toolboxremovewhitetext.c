@@ -299,12 +299,15 @@ int copyContent(TPtxPdfContent_Content* pInContent, TPtxPdfContent_Content* pOut
                         TPtxPdfContent_TextFragment* pFragment = PtxPdfContent_Text_Get(pText, iFrag);
                         if (pFragment != NULL)
                         {
-                            TPtxPdfContent_Paint*  pFillPaint   = PtxPdfContent_TextFragment_GetFill(pFragment);
+                            TPtxPdfContent_Fill*   pFill        = PtxPdfContent_TextFragment_GetFill(pFragment);
+                            TPtxPdfContent_Paint*  pFillPaint   = NULL;
                             TPtxPdfContent_Stroke* pStroke      = PtxPdfContent_TextFragment_GetStroke(pFragment);
                             TPtxPdfContent_Paint*  pStrokePaint = NULL;
                             BOOL                   bFillWhite;
                             BOOL                   bStrokeWhite;
 
+                            if (pFill != NULL)
+                                pFillPaint = PtxPdfContent_Fill_GetPaint(pFill);
                             if (pStroke != NULL)
                                 pStrokePaint = PtxPdfContent_Stroke_GetPaint(pStroke);
 
@@ -322,6 +325,8 @@ int copyContent(TPtxPdfContent_Content* pInContent, TPtxPdfContent_Content* pOut
                                 Ptx_Release(pStroke);
                             if (pFillPaint != NULL)
                                 Ptx_Release(pFillPaint);
+                            if (pFill != NULL)
+                                Ptx_Release(pFill);
                             Ptx_Release(pFragment);
                         }
                     }

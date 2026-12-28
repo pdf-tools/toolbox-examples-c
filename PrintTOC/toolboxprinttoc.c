@@ -102,7 +102,8 @@ int findPageNumber(TPtxPdf_Document* pDoc, TPtxPdf_Page* pTargetPage)
     for (i = 0; i < iCount; i++)
     {
         TPtxPdf_Page* pPage = PtxPdf_PageList_Get(pPageList, i);
-        if (pPage == pTargetPage)
+        // Every Get returns a new handle, so compare the objects behind the handles
+        if (Ptx_Equals(pPage, pTargetPage))
         {
             Ptx_Release(pPage);
             Ptx_Release(pPageList);

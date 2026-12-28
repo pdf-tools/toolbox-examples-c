@@ -141,15 +141,19 @@ int _tmain(int argc, TCHAR* argv[])
             iFieldType == ePtxPdfForms_SignatureFieldType_DocMdpSignature ||
             iFieldType == ePtxPdfForms_SignatureFieldType_DocumentSignature)
         {
+            // The signed field and the signature are different views of the same object
+            TPtxPdfForms_SignedSignatureField* pSigned    = (TPtxPdfForms_SignedSignatureField*)pSig;
+            TPtxPdfForms_Signature*            pSignature = (TPtxPdfForms_Signature*)pSig;
+
             // List name
-            size_t nName = PtxPdfForms_SignedSignatureField_GetName(pSig, NULL, 0);
+            size_t nName = PtxPdfForms_SignedSignatureField_GetName(pSigned, NULL, 0);
             _tprintf(_T("- %s fields"), PtxPdfForms_SignatureField_IsVisible(pSig) ? _T("Visible") : _T("Invisible"));
             if (nName != 0)
             {
                 TCHAR* szName = (TCHAR*)malloc(nName * sizeof(TCHAR));
                 if (szName != NULL)
                 {
-                    PtxPdfForms_SignedSignatureField_GetName(pSig, szName, nName);
+                    PtxPdfForms_SignedSignatureField_GetName(pSigned, szName, nName);
                     _tprintf(_T(", signed by: %s"), szName);
                     free(szName);
                 }
@@ -157,48 +161,48 @@ int _tmain(int argc, TCHAR* argv[])
             _tprintf(_T("\n"));
 
             // List location
-            size_t nLocation = PtxPdfForms_Signature_GetLocation(pSig, NULL, 0);
+            size_t nLocation = PtxPdfForms_Signature_GetLocation(pSignature, NULL, 0);
             if (nLocation != 0)
             {
                 TCHAR* szLocation = (TCHAR*)malloc(nLocation * sizeof(TCHAR));
                 if (szLocation != NULL)
                 {
-                    PtxPdfForms_Signature_GetLocation(pSig, szLocation, nLocation);
+                    PtxPdfForms_Signature_GetLocation(pSignature, szLocation, nLocation);
                     _tprintf(_T("  - Location: %s\n"), szLocation);
                     free(szLocation);
                 }
             }
 
             // List reason
-            size_t nReason = PtxPdfForms_Signature_GetReason(pSig, NULL, 0);
+            size_t nReason = PtxPdfForms_Signature_GetReason(pSignature, NULL, 0);
             if (nReason != 0)
             {
                 TCHAR* szReason = (TCHAR*)malloc(nReason * sizeof(TCHAR));
                 if (szReason != NULL)
                 {
-                    PtxPdfForms_Signature_GetReason(pSig, szReason, nReason);
+                    PtxPdfForms_Signature_GetReason(pSignature, szReason, nReason);
                     _tprintf(_T("  - Reason: %s\n"), szReason);
                     free(szReason);
                 }
             }
 
             // List contact info
-            size_t nContactInfo = PtxPdfForms_Signature_GetContactInfo(pSig, NULL, 0);
+            size_t nContactInfo = PtxPdfForms_Signature_GetContactInfo(pSignature, NULL, 0);
             if (nContactInfo != 0)
             {
                 TCHAR* szContactInfo = (TCHAR*)malloc(nContactInfo * sizeof(TCHAR));
                 if (szContactInfo != NULL)
                 {
-                    PtxPdfForms_Signature_GetContactInfo(pSig, szContactInfo, nContactInfo);
+                    PtxPdfForms_Signature_GetContactInfo(pSignature, szContactInfo, nContactInfo);
                     _tprintf(_T("  - Contact info: %s\n"), szContactInfo);
                     free(szContactInfo);
                 }
             }
 
             // List date
-            if (PtxPdfForms_SignedSignatureField_GetDate(pSig, &date) == TRUE)
+            if (PtxPdfForms_SignedSignatureField_GetDate(pSigned, &date) == TRUE)
             {
-                _tprintf(_T("  - Date: %02d-%02d-%d %02d:%02d:%02d%c%02d:%02d\n"), date.iYear, date.iMonth, date.iDay,
+                _tprintf(_T("  - Date: %04d-%02d-%02d %02d:%02d:%02d%c%02d:%02d\n"), date.iYear, date.iMonth, date.iDay,
                          date.iHour, date.iMinute, date.iSecond, date.iTZSign >= 0 ? '+' : '-', date.iTZHour,
                          date.iTZMinute);
             }

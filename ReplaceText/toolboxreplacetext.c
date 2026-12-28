@@ -401,10 +401,19 @@ int addText(TPtxPdf_Document* pOutDoc, TPtxPdf_Page* pOutPage, const TCHAR* szRe
         szStyle = pDash + 1;
     }
 
-    // Create a new font object
-    pFont = PtxPdfContent_Font_CreateFromSystem(pOutDoc, szFamily, szStyle, TRUE);
-    GOTO_CLEANUP_IF_NULL_PRINT_ERROR(pFont, _T("Failed to create font. %s (ErrorCode: 0x%08x).\n"), szErrorBuff,
-                                     Ptx_GetLastError());
+    // Create a new font object, falling back to common system fonts if the
+    // original font is not installed
+    const TCHAR* aCandidates[] = {szFamily, _T("Arial"), _T("Helvetica")};
+    for (size_t iCandidate = 0; iCandidate < ARRAY_SIZE(aCandidates) && pFont == NULL; iCandidate++)
+    {
+        pFont = PtxPdfContent_Font_CreateFromSystem(pOutDoc, aCandidates[iCandidate], szStyle, TRUE);
+        if (pFont != NULL && iCandidate > 0)
+            _tprintf(_T("Fallback font '%s' was selected, because default '%s' font was not found on the machine.\n"),
+                     aCandidates[iCandidate], szFamily);
+    }
+    GOTO_CLEANUP_IF_NULL_PRINT_ERROR(
+        pFont, _T("Failed to create font '%s' or any fallback (Arial, Helvetica). %s (ErrorCode: 0x%08x).\n"), szFamily,
+        szErrorBuff, Ptx_GetLastError());
 
     // Create a new text object
     pText = PtxPdfContent_Text_Create(pOutDoc);
