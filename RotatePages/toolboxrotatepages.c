@@ -148,8 +148,8 @@ int _tmain(int argc, TCHAR* argv[])
     TPtxPdf_Conformance      iConformance;
     TCHAR*                   szInPath;
     TCHAR*                   szOutPath;
-    int*                     aPageNumbers;
-    int                      nPages       = argc - 2;
+    int*                     aPageNumbers = NULL;
+    int                      nPages       = argc - 3;
     int                      iReturnValue = 0;
 
     setlocale(LC_CTYPE, "");
@@ -169,7 +169,7 @@ int _tmain(int argc, TCHAR* argv[])
                                       _T("Failed to set license key. %s (ErrorCode: 0x%08x).\n"), szErrorBuff,
                                       Ptx_GetLastError());
 
-    aPageNumbers = (int*)malloc(nPages * sizeof(int*));
+    aPageNumbers = (int*)malloc(nPages * sizeof(int));
     for (int i = 0; i < nPages; i++)
     {
         aPageNumbers[i] = (int)atoi(argv[i + 1]);
@@ -213,7 +213,7 @@ int _tmain(int argc, TCHAR* argv[])
                                      Ptx_GetLastError());
 
     // Rotate given pages by 90 degrees
-    for (int i = 0; i < ARRAY_SIZE(aPageNumbers); i++)
+    for (int i = 0; i < nPages; i++)
     {
         pOutPage = PtxPdf_PageList_Get(pCopiedPages, aPageNumbers[i] - 1);
         GOTO_CLEANUP_IF_NULL_PRINT_ERROR(pOutPage, _T("Failed to get copied page. %s (ErrorCode: 0x%08x).\n"),
@@ -248,6 +248,7 @@ cleanup:
         PtxPdf_Document_Close(pInDoc);
     if (pInStream)
         fclose(pInStream);
+    free(aPageNumbers);
     Ptx_Uninitialize();
 
     return iReturnValue;
