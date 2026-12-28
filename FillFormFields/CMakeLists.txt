@@ -3,7 +3,7 @@ cmake_minimum_required(VERSION 3.16)
 project(toolboxfillformfields_sample LANGUAGES C)
 
 set(PDFTOOLS_SDK_URL
-    "https://pdftools-public-downloads-production.s3.eu-west-1.amazonaws.com/productkits/PDFSDKXT/1.14.0/PdfTools_Toolbox_C-1.14.0.zip"
+    "https://pdftools-public-downloads-production.s3.eu-west-1.amazonaws.com/productkits/PDFSDKXT/1.17.0/PdfTools_Toolbox_C-1.17.0.zip"
     CACHE STRING "URL to the PdfTools SDK archive (.zip)")
 
 set(SDK_DIR     "${CMAKE_BINARY_DIR}/pdftools_sdk")
@@ -78,11 +78,12 @@ if(WIN32)
         set(PLATFORM_DIR win-x86)
     endif()
 
-    set(PRODUCT_LIB ${SDK_ROOT}/lib/${PLATFORM_DIR}/PdfTools_Toolbox.dll)
+    # The library depends on further DLLs that ship in the same folder.
+    file(GLOB PRODUCT_DLLS "${SDK_ROOT}/lib/${PLATFORM_DIR}/*.dll")
     set(API_LIB ${SDK_ROOT}/lib/${PLATFORM_DIR}/PdfTools_Toolbox.lib)
     add_custom_command(TARGET toolboxfillformfields POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E copy_if_different
-        "${PRODUCT_LIB}"
+        ${PRODUCT_DLLS}
         "$<TARGET_FILE_DIR:toolboxfillformfields>")
 elseif(APPLE)
     if(CMAKE_SYSTEM_PROCESSOR MATCHES "arm64")
@@ -102,4 +103,8 @@ elseif(UNIX)
 endif()
 
 target_link_libraries(toolboxfillformfields ${API_LIB})
+if(UNIX)
+    # Math functions such as floor and atan2 need libm on Linux.
+    target_link_libraries(toolboxfillformfields m)
+endif()
 target_include_directories(toolboxfillformfields PUBLIC ${SDK_ROOT}/include)
